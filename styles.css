@@ -1,0 +1,108 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: #f0f4f8; color: #1a202c; min-height: 100vh; display: flex; flex-direction: column;
+}
+.container { max-width: 1400px; margin: 0 auto; padding: 2rem; flex: 1; width: 100%; }
+header { text-align: center; margin-bottom: 2rem; }
+header h1 { font-size: 2.2rem; color: #2d3748; margin-bottom: 0.5rem; }
+.subtitle { color: #718096; font-size: 1.1rem; }
+.toolbar {
+    display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem;
+    padding: 1.25rem; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.search-bar { width: 100%; }
+.search-bar input {
+    width: 100%; padding: 0.7rem 1rem; border: 1px solid #e2e8f0; border-radius: 8px;
+    font-size: 0.95rem; transition: border-color 0.2s;
+}
+.search-bar input:focus { outline: none; border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,0.15); }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.filters select, .filters input[type="date"] {
+    padding: 0.5rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px;
+    font-size: 0.85rem; color: #4a5568; background: white;
+}
+.filters select:focus, .filters input[type="date"]:focus { outline: none; border-color: #4299e1; }
+#add-meeting-btn { align-self: flex-end; white-space: nowrap; }
+.btn-primary {
+    padding: 0.6rem 1.25rem; background: #4299e1; color: white; border: none;
+    border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: #3182ce; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(66,153,225,0.3); }
+.btn-secondary {
+    padding: 0.6rem 1.25rem; background: white; color: #4a5568; border: 1px solid #e2e8f0;
+    border-radius: 8px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary:hover { background: #f7fafc; border-color: #cbd5e0; }
+.btn-danger {
+    padding: 0.6rem 1.25rem; background: #e53e3e; color: white; border: none;
+    border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-danger:hover { background: #c53030; }
+.btn-icon {
+    padding: 0.4rem 0.6rem; background: none; border: 1px solid #e2e8f0;
+    border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; color: #718096;
+}
+.btn-icon:hover { background: #f7fafc; border-color: #cbd5e0; }
+.btn-icon.edit:hover { color: #4299e1; border-color: #4299e1; }
+.btn-icon.delete:hover { color: #e53e3e; border-color: #e53e3e; }
+.stats-bar { padding: 0.5rem 0; margin-bottom: 0.5rem; color: #718096; font-size: 0.85rem; }
+.table-wrapper {
+    background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+thead { background: #f7fafc; }
+th {
+    padding: 0.75rem 1rem; text-align: left; font-weight: 600; color: #4a5568;
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
+    border-bottom: 2px solid #e2e8f0; white-space: nowrap;
+}
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: #2d3748; background: #edf2f7; }
+th.sortable.asc::after { content: ' \2191'; }
+th.sortable.desc::after { content: ' \2193'; }
+td { padding: 0.75rem 1rem; border-bottom: 1px solid #edf2f7; font-size: 0.9rem; vertical-align: middle; }
+tr.meeting-row { cursor: pointer; transition: background 0.15s; }
+tr.meeting-row:hover { background: #f7fafc; }
+tr.meeting-row.expanded { background: #ebf8ff; }
+.col-expand { width: 40px; text-align: center; }
+.col-actions { width: 100px; text-align: center; }
+.expand-icon { font-size: 1rem; color: #a0aec0; transition: transform 0.2s; display: inline-block; }
+.expanded .expand-icon { transform: rotate(90deg); color: #4299e1; }
+tr.detail-row { display: none; }
+tr.detail-row.visible { display: table-row; }
+tr.detail-row td { padding: 0; border-bottom: 2px solid #e2e8f0; }
+.detail-content { padding: 1.25rem 1.5rem; background: #f7fafc; border-top: 1px solid #e2e8f0; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 768px) { .detail-grid { grid-template-columns: 1fr; } }
+.detail-section h4 { font-size: 0.8rem; text-transform: uppercase; color: #718096; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
+.detail-section p, .detail-section ul { font-size: 0.9rem; color: #2d3748; line-height: 1.6; }
+.detail-section ul { padding-left: 1.25rem; }
+.detail-section ul li { margin-bottom: 0.25rem; }
+.detail-section { margin-bottom: 1rem; }
+.no-results { padding: 3rem; text-align: center; color: #a0aec0; }
+.no-results.hidden { display: none; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal.hidden { display: none; }
+.modal-content { background: white; border-radius: 12px; padding: 2rem; max-width: 700px; width: 90%; max-height: 90vh; overflow-y: auto; }
+.modal-small { max-width: 400px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.modal-header h3 { font-size: 1.3rem; color: #2d3748; }
+.modal-close-btn { background: none; border: none; font-size: 1.5rem; color: #a0aec0; cursor: pointer; padding: 0.25rem; }
+.modal-close-btn:hover { color: #4a5568; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: #4a5568; margin-bottom: 0.4rem; }
+.form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px;
+    font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group textarea:focus { outline: none; border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,0.15); }
+.form-group textarea { resize: vertical; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem; }
+footer { text-align: center; padding: 1.5rem; color: #a0aec0; font-size: 0.85rem; }
+@media (max-width: 900px) {
+    .table-wrapper { overflow-x: auto; }
+    table { min-width: 700px; }
+}

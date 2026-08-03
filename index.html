@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Notes Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Meeting Notes Portal</h1>
+            <p class="subtitle">Store, search, and manage your meeting notes</p>
+        </header>
+
+        <div class="toolbar">
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Search meetings...">
+            </div>
+            <div class="filters">
+                <select id="filter-customer"><option value="">All Customers</option></select>
+                <select id="filter-manager"><option value="">All Account Managers</option></select>
+                <select id="filter-industry"><option value="">All Industries</option></select>
+                <input type="date" id="filter-date-from" title="From date">
+                <input type="date" id="filter-date-to" title="To date">
+                <button id="clear-filters" class="btn-secondary">Clear Filters</button>
+            </div>
+            <button id="add-meeting-btn" class="btn-primary">+ Add Meeting</button>
+        </div>
+
+        <div class="stats-bar">
+            <span id="meeting-count">0 meetings</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="meetings-table">
+                <thead>
+                    <tr>
+                        <th class="col-expand"></th>
+                        <th class="sortable" data-sort="date">Date</th>
+                        <th class="sortable" data-sort="customer">Customer</th>
+                        <th class="sortable" data-sort="manager">Account Manager</th>
+                        <th class="sortable" data-sort="industry">Industry</th>
+                        <th>Subject</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="meetings-body"></tbody>
+            </table>
+            <div id="no-results" class="no-results hidden">
+                <p>No meetings found. Try adjusting your filters or add a new meeting.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Meeting Modal -->
+    <div id="meeting-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New Meeting</h3>
+                <button id="modal-close" class="modal-close-btn">&times;</button>
+            </div>
+            <form id="meeting-form">
+                <input type="hidden" id="meeting-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="meeting-date">Meeting Date *</label>
+                        <input type="date" id="meeting-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="meeting-customer">Customer *</label>
+                        <input type="text" id="meeting-customer" required placeholder="Company name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="meeting-manager">Account Manager *</label>
+                        <input type="text" id="meeting-manager" required placeholder="Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="meeting-industry">Industry</label>
+                        <input type="text" id="meeting-industry" placeholder="e.g. Healthcare, Finance">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="meeting-subject">Subject *</label>
+                    <input type="text" id="meeting-subject" required placeholder="Brief meeting topic">
+                </div>
+                <div class="form-group">
+                    <label for="meeting-attendees">Attendees</label>
+                    <input type="text" id="meeting-attendees" placeholder="Comma-separated names">
+                </div>
+                <div class="form-group">
+                    <label for="meeting-notes">Meeting Notes</label>
+                    <textarea id="meeting-notes" rows="6" placeholder="Detailed notes from the meeting..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="meeting-actions">Action Items</label>
+                    <textarea id="meeting-actions" rows="3" placeholder="Follow-up actions (one per line)"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="meeting-next-steps">Next Steps</label>
+                    <input type="text" id="meeting-next-steps" placeholder="What happens next?">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="modal-cancel" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Meeting</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal hidden">
+        <div class="modal-content modal-small">
+            <h3>Delete Meeting</h3>
+            <p>Are you sure you want to delete this meeting? This cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="delete-cancel" class="btn-secondary">Cancel</button>
+                <button id="delete-confirm" class="btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Meeting Notes Portal &mdash; Data stored locally in your browser.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
