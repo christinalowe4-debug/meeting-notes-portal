@@ -4,9 +4,10 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 let db;
 try {
-    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 } catch (err) {
     console.error('Failed to initialize Supabase:', err);
+    db = null;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
