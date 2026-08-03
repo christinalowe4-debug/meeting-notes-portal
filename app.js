@@ -1,3 +1,9 @@
+// Supabase Configuration
+const SUPABASE_URL = 'https://gbxsraylrtbrmnhzljln.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdieHNyYXlscnRicm1uaHpsamxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3ODE4NzAsImV4cCI6MjEwMTM1Nzg3MH0.OeAJvtioE3KIvb7nIx1wixyBIudCAEfOdcuhOGiAdzs';
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('search-input');
     const filterCustomer = document.getElementById('filter-customer');
@@ -23,13 +29,79 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentSort = { field: 'date', direction: 'desc' };
     let deleteTargetId = null;
 
-    function loadMeetings() {
-        const stored = localStorage.getItem('meetingNotes');
-        if (stored) { try { meetings = JSON.parse(stored); } catch (e) { meetings = []; } }
+    // --- Supabase Data Operations ---
+    async function loadMeetings() {
+        try {
+            const { data, error } = await supabase
+                .from('meetings')
+                .select('*')
+                .order('date', { ascending: false });
+
+            if (error) throw error;
+
+            meetings = (data || []).map(row => ({
+                id: row.id,
+                date: row.date,
+                customer: row.customer,
+                manager: row.manager,
+                industry: row.industry || '',
+                subject: row.subject,
+                attendees: row.attendees || '',
+                notes: row.notes || '',
+                actions: row.actions || '',
+                nextSteps: row.next_steps || ''
+            }));
+        } catch (err) {
+            console.error('Error loading meetings:', err);
+            // Fallback to localStorage if Supabase fails
+            const stored = localStorage.getItem('meetingNotes');
+            if (stored) { try { meetings = JSON.parse(stored); } catch (e) { meetings = []; } }
+        }
+        render();
     }
 
-    function saveMeetings() { localStorage.setItem('meetingNotes', JSON.stringify(meetings)); }
+    async function saveMeeting(meeting) {
+        const row = {
+            id: meeting.id,
+            date: meeting.date,
+            customer: meeting.customer,
+            manager: meeting.manager,
+            industry: meeting.industry || null,
+            subject: meeting.subject,
+            attendees: meeting.attendees || null,
+            notes: meeting.notes || null,
+            actions: meeting.actions || null,
+            next_steps: meeting.nextSteps || null
+        };
 
+        try {
+            const { error } = await supabase
+                .from('meetings')
+                .upsert(row, { onConflict: 'id' });
+
+            if (error) throw error;
+        } catch (err) {
+            console.error('Error saving meeting:', err);
+            alert('Error saving to database. Data saved locally as backup.');
+            localStorage.setItem('meetingNotes', JSON.stringify(meetings));
+        }
+    }
+
+    async function deleteMeeting(id) {
+        try {
+            const { error } = await supabase
+                .from('meetings')
+                .delete()
+                .eq('id', id);
+
+            if (error) throw error;
+        } catch (err) {
+            console.error('Error deleting meeting:', err);
+            alert('Error deleting from database.');
+        }
+    }
+
+    // --- Rendering ---
     function render() {
         const filtered = getFilteredMeetings();
         const sorted = sortMeetings(filtered);
@@ -106,6 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // --- Filtering ---
     function getFilteredMeetings() {
         const search = searchInput.value.toLowerCase().trim();
         const customer = filterCustomer.value;
@@ -145,6 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Sorting ---
     function sortMeetings(data) {
         const { field, direction } = currentSort;
         return [...data].sort((a, b) => {
@@ -157,6 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Modal Handling ---
     function openAddModal() {
         modalTitle.textContent = 'Add New Meeting';
         meetingForm.reset();
@@ -186,7 +261,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function openDeleteModal(id) { deleteTargetId = id; deleteModal.classList.remove('hidden'); }
     function closeDeleteModal() { deleteTargetId = null; deleteModal.classList.add('hidden'); }
 
-    meetingForm.addEventListener('submit', (e) => {
+    // --- Form Submit ---
+    meetingForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('meeting-id').value;
         const data = {
@@ -201,16 +277,30 @@ document.addEventListener('DOMContentLoaded', () => {
             actions: document.getElementById('meeting-actions').value.trim(),
             nextSteps: document.getElementById('meeting-next-steps').value.trim()
         };
-        if (id) { const idx = meetings.findIndex(m => m.id === id); if (idx !== -1) meetings[idx] = data; }
-        else { meetings.push(data); }
-        saveMeetings(); closeModal(); render();
+
+        if (id) {
+            const idx = meetings.findIndex(m => m.id === id);
+            if (idx !== -1) meetings[idx] = data;
+        } else {
+            meetings.push(data);
+        }
+
+        await saveMeeting(data);
+        closeModal();
+        render();
     });
 
-    deleteConfirm.addEventListener('click', () => {
-        if (deleteTargetId) { meetings = meetings.filter(m => m.id !== deleteTargetId); saveMeetings(); render(); }
+    // --- Delete ---
+    deleteConfirm.addEventListener('click', async () => {
+        if (deleteTargetId) {
+            meetings = meetings.filter(m => m.id !== deleteTargetId);
+            await deleteMeeting(deleteTargetId);
+            render();
+        }
         closeDeleteModal();
     });
 
+    // --- Event Listeners ---
     addMeetingBtn.addEventListener('click', openAddModal);
     modalClose.addEventListener('click', closeModal);
     modalCancel.addEventListener('click', closeModal);
@@ -243,6 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
     deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) closeDeleteModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeDeleteModal(); } });
 
+    // --- Utilities ---
     function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 9); }
     function formatDate(dateStr) {
         if (!dateStr) return '-';
@@ -251,5 +342,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function esc(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML; }
 
-    loadMeetings(); render();
+    // --- Init ---
+    loadMeetings();
 });
