@@ -2,7 +2,12 @@
 const SUPABASE_URL = 'https://gbxsraylrtbrmnhzljln.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdieHNyYXlscnRicm1uaHpsamxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3ODE4NzAsImV4cCI6MjEwMTM1Nzg3MH0.OeAJvtioE3KIvb7nIx1wixyBIudCAEfOdcuhOGiAdzs';
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let db;
+try {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+} catch (err) {
+    console.error('Failed to initialize Supabase:', err);
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('search-input');
@@ -31,8 +36,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Supabase Data Operations ---
     async function loadMeetings() {
+        if (!db) {
+            console.warn('Supabase not available, using localStorage');
+            const stored = localStorage.getItem('meetingNotes');
+            if (stored) { try { meetings = JSON.parse(stored); } catch (e) { meetings = []; } }
+            render();
+            return;
+        }
+
         try {
-            const { data, error } = await supabase
+            const { data, error } = await db
                 .from('meetings')
                 .select('*')
                 .order('date', { ascending: false });
@@ -53,7 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }));
         } catch (err) {
             console.error('Error loading meetings:', err);
-            // Fallback to localStorage if Supabase fails
             const stored = localStorage.getItem('meetingNotes');
             if (stored) { try { meetings = JSON.parse(stored); } catch (e) { meetings = []; } }
         }
@@ -61,6 +73,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function saveMeeting(meeting) {
+        // Always save to localStorage as backup
+        localStorage.setItem('meetingNotes', JSON.stringify(meetings));
+
+        if (!db) return;
+
         const row = {
             id: meeting.id,
             date: meeting.date,
@@ -75,21 +92,24 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            const { error } = await supabase
+            const { error } = await db
                 .from('meetings')
                 .upsert(row, { onConflict: 'id' });
 
             if (error) throw error;
         } catch (err) {
             console.error('Error saving meeting:', err);
-            alert('Error saving to database. Data saved locally as backup.');
-            localStorage.setItem('meetingNotes', JSON.stringify(meetings));
+            alert('Error saving to cloud database. Data saved locally as backup.');
         }
     }
 
     async function deleteMeeting(id) {
+        localStorage.setItem('meetingNotes', JSON.stringify(meetings));
+
+        if (!db) return;
+
         try {
-            const { error } = await supabase
+            const { error } = await db
                 .from('meetings')
                 .delete()
                 .eq('id', id);
@@ -97,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (error) throw error;
         } catch (err) {
             console.error('Error deleting meeting:', err);
-            alert('Error deleting from database.');
+            alert('Error deleting from cloud database.');
         }
     }
 
